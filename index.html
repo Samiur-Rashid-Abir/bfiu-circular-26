@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>BFIU Master Circular 26 | AML Roadmap</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: linear-gradient(145deg, #eef5ff 0%, #d4e3fd 100%);
+      min-height: 100vh;
+      padding: 1rem;
+    }
+
+    .roadmap-container {
+      max-width: 1300px;
+      margin: 0 auto;
+      background: rgba(255,255,255,0.6);
+      border-radius: 2rem;
+      backdrop-filter: blur(2px);
+      padding: 1rem 0.8rem 2rem 0.8rem;
+      box-shadow: 0 25px 45px -12px rgba(0, 20, 50, 0.25);
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #0a2b5e, #1e4a8a);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      margin-bottom: 0.2rem;
+      padding: 0 0.5rem;
+    }
+
+    .sub {
+      text-align: center;
+      color: #1f4f8a;
+      font-weight: 500;
+      border-bottom: 2px solid #7aa9dd;
+      display: inline-block;
+      width: auto;
+      margin: 0 auto 1rem;
+      padding-bottom: 4px;
+      font-size: 0.8rem;
+    }
+
+    .sub-wrap {
+      text-align: center;
+    }
+
+    .stats-bar {
+      display: flex;
+      justify-content: space-between;
+      background: white;
+      padding: 0.6rem 1rem;
+      border-radius: 50px;
+      margin: 0.5rem 0 1.5rem 0;
+      box-shadow: 0 6px 14px rgba(0, 32, 64, 0.08);
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .stat {
+      background: #eef3fc;
+      padding: 0.2rem 0.8rem;
+      border-radius: 32px;
+      font-weight: 600;
+      color: #0c4e8c;
+      font-size: 0.75rem;
+    }
+
+    .stat span {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #003b6f;
+      margin-right: 4px;
+    }
+
+    .path-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.6rem;
+      margin-bottom: 2rem;
+      max-height: 60vh;
+      overflow-y: auto;
+      padding: 0.3rem;
+    }
+
+    .checkpost {
+      background: white;
+      width: 75px;
+      border-radius: 20px;
+      padding: 8px 3px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
+      border: 1px solid rgba(59, 130, 246, 0.2);
+      -webkit-tap-highlight-color: rgba(30, 106, 208, 0.3);
+    }
+
+    /* Mobile larger tap targets */
+    @media (max-width: 550px) {
+      .checkpost {
+        width: 68px;
+        padding: 6px 2px;
+      }
+      .check-num {
+        font-size: 0.9rem;
+      }
+      .badge-icon {
+        font-size: 0.7rem;
+      }
+      .info-preview {
+        font-size: 7px;
+      }
+    }
+
+    @media (max-width: 450px) {
+      .checkpost {
+        width: 60px;
+      }
+    }
+
+    .checkpost.locked {
+      background: #e9edf2;
+      opacity: 0.5;
+      cursor: not-allowed;
+      border-color: #cbd5e1;
+      filter: grayscale(0.1);
+    }
+
+    .checkpost.unlocked {
+      background: linear-gradient(145deg, #ffffff, #f0f8ff);
+      border-left: 3px solid #1e6ad0;
+      cursor: pointer;
+    }
+
+    .checkpost.unlocked:active {
+      transform: scale(0.96);
+      background: #e0ecfe;
+    }
+
+    .checkpost.completed {
+      background: linear-gradient(135deg, #cbe4fe, #b4d6fc);
+      border: 1px solid #2c7be0;
+    }
+
+    .checkpost.barrier-passed {
+      background: linear-gradient(135deg, #c8e6d9, #b8e0cf);
+      border-left: 3px solid #2e7d32;
+    }
+
+    .check-num {
+      font-weight: 800;
+      font-size: 1rem;
+      color: #1e4e8c;
+    }
+
+    .checkpost.locked .check-num {
+      color: #8ba0bc;
+    }
+
+    .badge-icon {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0px;
+    }
+
+    .info-preview {
+      font-size: 7px;
+      font-weight: 500;
+      color: #2c6288;
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 20, 50, 0.85);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      visibility: hidden;
+      opacity: 0;
+      transition: 0.2s ease;
+    }
+
+    .modal.active {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .modal-card {
+      background: white;
+      max-width: 560px;
+      width: 92%;
+      max-height: 85vh;
+      overflow-y: auto;
+      border-radius: 1.5rem;
+      padding: 1.2rem;
+      box-shadow: 0 30px 40px rgba(0, 0, 0, 0.2);
+      animation: fadeSlideUp 0.3s ease;
+      border-top: 5px solid #2c7be0;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .modal-header {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #0a2e5a;
+      margin-bottom: 0.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .close-modal {
+      background: none;
+      border: none;
+      font-size: 1.6rem;
+      cursor: pointer;
+      color: #6c8db0;
+      padding: 0 8px;
+    }
+
+    .close-modal:active {
+      opacity: 0.6;
+    }
+
+    .info-content {
+      background: #eef5ff;
+      padding: 0.8rem;
+      border-radius: 1rem;
+      margin: 0.8rem 0;
+      font-size: 0.85rem;
+      line-height: 1.4;
+      color: #02386e;
+    }
+
+    .quiz-area {
+      background: #f8fafd;
+      border-radius: 1rem;
+      padding: 0.8rem;
+      margin-top: 0.5rem;
+    }
+
+    .question-text {
+      font-weight: 700;
+      margin-bottom: 0.6rem;
+      color: #0a3b6b;
+      font-size: 0.85rem;
+    }
+
+    .quiz-option {
+      display: block;
+      background: white;
+      margin: 6px 0;
+      padding: 8px 10px;
+      border-radius: 40px;
+      border: 1px solid #cbdff2;
+      cursor: pointer;
+      transition: 0.1s;
+      font-size: 0.8rem;
+    }
+
+    .quiz-option:active {
+      background: #dce8f5;
+    }
+
+    .quiz-feedback {
+      margin: 10px 0;
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+
+    button {
+      background: #1e6ad0;
+      border: none;
+      padding: 12px 16px;
+      border-radius: 40px;
+      color: white;
+      font-weight: bold;
+      margin-top: 10px;
+      cursor: pointer;
+      transition: 0.15s;
+      width: 100%;
+      font-size: 0.9rem;
+    }
+
+    button:active {
+      transform: scale(0.97);
+      background: #0f4c8a;
+    }
+
+    .status-msg {
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 0.5rem;
+      text-align: center;
+    }
+
+    /* Custom scrollbar for roadmap */
+    .path-grid::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    .path-grid::-webkit-scrollbar-track {
+      background: #d4e3fd;
+      border-radius: 4px;
+    }
+    .path-grid::-webkit-scrollbar-thumb {
+      background: #1e6ad0;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+<div class="roadmap-container">
+  <h1>BFIU Master Circular 26</h1>
+  <div class="sub-wrap"><div class="sub">Anti-Money Laundering & CFT Roadmap</div></div>
+  <div class="stats-bar">
+    <div class="stat">Checkpoints <span id="unlockedCount">0</span> / 100</div>
+    <div class="stat">Barriers <span id="passedBarriers">0</span> / 10</div>
+    <div class="stat">Tap to progress</div>
+  </div>
+  <div id="pathGrid" class="path-grid"></div>
+</div>
+
+<div id="infoModal" class="modal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <span id="modalTitle">Checkpoint</span>
+      <button class="close-modal" id="closeModalBtn">&times;</button>
+    </div>
+    <div id="modalBody">
+      <div class="info-content" id="infoText">Loading...</div>
+      <div id="quizContainer"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ========== 100 ESSENTIAL INFO POINTS (condensed for mobile readability) ==========
+  const infoPoints = {};
+  const baseInfo = {
+    1: "Issued June 16, 2020. Regulatory authority: BFIU.",
+    2: "Under Section 23(1)(d) of Money Laundering Prevention Act, 2012 and Section 15(1)(d) of Anti-Terrorism Act, 2009.",
+    3: "Applies to all scheduled banks in Bangladesh.",
+    4: "Banks must maintain internal AML/CFT policy approved by Board of Directors.",
+    5: "Policy must be periodically reviewed.",
+    6: "Board and senior management active in strengthening compliance.",
+    7: "CEO issues annual commitment declaration.",
+    8: "Establish Central Compliance Committee (CCC) at head office.",
+    9: "CCC reports to MD/CEO. CAMLCO leads CCC.",
+    10: "CAMLCO rank not more than two steps below CEO.",
+    11: "Dedicated AML/CFT Division. DCAMLCO heads with rank of DGM or SVP.",
+    12: "CCC has at least 7 members. Internal Audit cannot be members.",
+    13: "CCC meets quarterly. Half-yearly report to BFIU within 2 months.",
+    14: "Each branch designates BAMLCO (branch manager or second officer).",
+    15: "No anonymous/fictitious name accounts.",
+    16: "Accounts identified solely by number prohibited.",
+    17: "No relationship with Shell Banks.",
+    18: "Customer includes beneficial owner.",
+    19: "Institutional risk assessment based on BFIU guidelines.",
+    20: "EDD for high-risk. SDD only for low-risk.",
+    21: "KYC complete if all data collected; accurate if verified.",
+    22: "Walk-in Customer: CDD for >=500,000 BDT.",
+    23: "Stop CDD if leads to tipping-off, file STR.",
+    24: "Ongoing CDD: monitor vs profile.",
+    25: "Beneficial owner verified before withdrawal.",
+    26: "20%+ shares = beneficial owner for companies.",
+    27: "Walk-in under 50k: basic info; 50k-500k: photo ID.",
+    28: "SDD for School Student/Farmer accounts.",
+    29: "UCIC tracks all accounts of one person.",
+    30: "Transaction Profile based on 6-12 month history.",
+    31: "Low-risk KYC update every 5 years; high-risk every year.",
+    32: "Privilege banking = EDD. FATF high-risk requires caution.",
+    33: "Trade-based transactions follow BFIU guidelines.",
+    34: "Refuse account if CDD incomplete. Evaluate STR.",
+    35: "Enhanced CDD includes source of wealth.",
+    36: "PEP = foreign prominent. IP = domestic prominent.",
+    37: "PEP/IP account requires CAMLCO approval + face-to-face.",
+    38: "Rules apply to family members.",
+    39: "Correspondent banking needs CAMLCO approval.",
+    40: "Bank responsible for agents' AML compliance.",
+    41: "Agents screened for criminal history. High-risk audited yearly.",
+    42: "List of agents on bank website.",
+    43: "Non-face-to-face customers. New products risk assessed.",
+    44: "AML info strictly confidential.",
+    45: "Foreign branches follow MLPA 2012 and ATA 2009.",
+    46: "Notify BFIU if foreign law prevents compliance. OBU covered.",
+    47: "Monitor for structuring.",
+    48: "Monitor foreign currency and electronic transactions.",
+    49: "CTR for daily cash >=1,000,000 BDT.",
+    50: "CTR via goAML by 21st of following month.",
+    51: "Gov account deposits exempt from CTR.",
+    52: "STR based on legal suspicion definition.",
+    53: "Branch self-assessment half-yearly (Annexure C).",
+    54: "Internal Audit uses Annexure D. 10% branches tested annually.",
+    55: "Wire transfer verification for >=1000 USD cross-border.",
+    56: "Unique Transaction Reference Number required.",
+    57: "Freeze sanctioned accounts, notify BFIU.",
+    58: "Records preserved for at least 5 years after closure.",
+    59: "Risk ratings re-evaluated on info update.",
+    60: "Notify BFIU of CAMLCO change immediately.",
+    61: "CAMLCO duties not hindered by other responsibilities.",
+    62: "CAMLCO/DCAMLCO know international AML standards.",
+    63: "BAMLCO quarterly meetings with branch staff.",
+    64: "Meeting minutes sent to head office.",
+    65: "Screen against UN and Bangladesh sanction lists.",
+    66: "Professional intermediaries are customers.",
+    67: "Occasional Transaction abnormal vs profile.",
+    68: "Use e-KYC or prescribed forms.",
+    69: "Verify customer authorization.",
+    70: "CDD for walk-in >=500,000 BDT.",
+    71: "CDD for occasional wire transfers.",
+    72: "If no BO, senior management is BO.",
+    73: "Walk-in 50k-500k requires photo ID.",
+    74: "UCIC tracks all accounts.",
+    75: "Investigate deviations from TP.",
+    76: "Re-evaluate risk ratings on update.",
+    77: "FATF high-risk jurisdictions need caution.",
+    78: "Refused customers evaluated for STR.",
+    79: "Correspondent banking needs CAMLCO approval.",
+    80: "Agent screening for criminal history.",
+    81: "High-risk agents audited yearly.",
+    82: "AML info strictly confidential.",
+    83: "Monitor for structuring.",
+    84: "CTR via goAML by 21st.",
+    85: "STR based on suspicion definition.",
+    86: "Self-assessment half-yearly (Annexure C).",
+    87: "Independent Testing using Annexure D.",
+    88: "10% branches tested annually.",
+    89: "Cross-border wire >=1000 USD verification.",
+    90: "Unique Transaction Reference Number.",
+    91: "Freeze sanctioned accounts.",
+    92: "Records preserved 5+ years.",
+    93: "BO = controlling ownership interest.",
+    94: "20%+ shares = BO for companies.",
+    95: "SDD for Student/Farmer accounts.",
+    96: "Low-risk KYC every 5 years.",
+    97: "High-risk KYC every year.",
+    98: "Trade-based AML guidelines.",
+    99: "No correspondent with Shell Banks.",
+    100: "Bank responsible for agent compliance."
+  };
+  
+  for (let i = 1; i <= 100; i++) {
+    infoPoints[i] = baseInfo[i] || `BFIU directive #${i}.`;
+  }
+
+  // ========== QUESTIONS FOR EACH BARRIER ==========
+  const barrierQuestionSets = {
+    1: [
+      { q: "Issue date of BFIU Master Circular No. 26?", options: ["June 16, 2020", "July 14, 2013", "Jan 31, 2019", "April 22, 2018"], correct: 0 },
+      { q: "Primary authority Act for these instructions?", options: ["Money Laundering Prevention Act, 2012", "Bank Company Act, 1991", "Foreign Exchange Act, 1947", "Contract Act, 1872"], correct: 0 },
+      { q: "Under which section of Anti-Terrorism Act?", options: ["Section 10", "Section 15(1)(d)", "Section 16(1)", "Section 2(16)"], correct: 1 },
+      { q: "Who approves bank's internal AML/CFT policy?", options: ["BFIU", "Board of Directors", "CAMLCO", "Bangladesh Bank"], correct: 1 },
+      { q: "CEO's commitment declaration frequency?", options: ["Monthly", "Half-yearly", "Annually", "Every 2 years"], correct: 2 }
+    ],
+    2: [
+      { q: "CAMLCO rank below CEO?", options: ["One step", "Two steps", "Three steps", "No limit"], correct: 1 },
+      { q: "Minimum CCC members?", options: ["3", "5", "7", "10"], correct: 2 },
+      { q: "Which department cannot be in CCC?", options: ["IT", "HR", "Internal Audit", "Retail"], correct: 2 },
+      { q: "CCC meeting frequency per year?", options: ["2 times", "4 times", "Monthly", "Once"], correct: 1 },
+      { q: "Who is BAMLCO typically?", options: ["Junior trainee", "Branch Manager", "Cashier", "Consultant"], correct: 1 }
+    ],
+    3: [
+      { q: "Can bank open fictitious name account?", options: ["Yes", "No", "With approval", "For VIPs"], correct: 1 },
+      { q: "What is a Shell Bank?", options: ["Online bank", "No physical presence, unregulated", "Rural bank", "Foreign bank"], correct: 1 },
+      { q: "Who is Beneficial Owner?", options: ["Signer", "Ultimate owner/controller", "Manager", "Secretary"], correct: 1 },
+      { q: "When to apply EDD?", options: ["Every customer", "High risk identified", "Cash only", "Low risk"], correct: 1 },
+      { q: "CDD threshold for walk-in customers?", options: ["50k BDT", "100k BDT", "500k BDT", "1M BDT"], correct: 2 }
+    ],
+    4: [
+      { q: "Beneficial owner shareholding % for company?", options: ["5%", "10%", "20% or more", "51%"], correct: 2 },
+      { q: "Walk-in 50k-500k BDT requires?", options: ["Name only", "Photo ID copy", "Full KYC", "Nothing"], correct: 1 },
+      { q: "High-risk KYC update frequency?", options: ["6 months", "1 year", "5 years", "Never"], correct: 1 },
+      { q: "Low-risk KYC update frequency?", options: ["1 year", "3 years", "5 years", "Never"], correct: 2 },
+      { q: "FATF high-risk jurisdictions require?", options: ["Normal", "Extra caution", "Ignore", "Report only"], correct: 1 }
+    ],
+    5: [
+      { q: "What is an Influential Person (IP)?", options: ["Foreign diplomat", "Domestic prominent official", "Celebrity", "Top depositor"], correct: 1 },
+      { q: "What is a PEP?", options: ["Local clerk", "Foreign prominent official", "Teacher", "Driver"], correct: 1 },
+      { q: "PEP/IP account requires approval from?", options: ["BAMLCO", "CAMLCO", "Manager", "Bangladesh Bank"], correct: 1 },
+      { q: "Is face-to-face interview mandatory for PEP/IP?", options: ["No", "Yes", "Only high-risk", "Only foreign"], correct: 1 },
+      { q: "Correspondent banking needs approval from?", options: ["Board", "CAMLCO", "BAMLCO", "None"], correct: 1 }
+    ],
+    6: [
+      { q: "Who is responsible for agent AML compliance?", options: ["Agent only", "The Bank", "BFIU", "Police"], correct: 1 },
+      { q: "High-risk agent inspection frequency?", options: ["Monthly", "Yearly", "5 years", "Never"], correct: 1 },
+      { q: "Where to publish agent list?", options: ["Newspaper", "Bank website", "Head office", "Confidential"], correct: 1 },
+      { q: "Does Circular apply to OBU?", options: ["No", "Yes"], correct: 1 },
+      { q: "Monitor for what activity?", options: ["High interest", "Structuring", "Friendly customers", "Long queues"], correct: 1 }
+    ],
+    7: [
+      { q: "CTR daily threshold?", options: ["500k BDT", "1M BDT or more", "2M BDT", "5M BDT"], correct: 1 },
+      { q: "CTR submission deadline?", options: ["7th", "15th", "21st", "End of month"], correct: 2 },
+      { q: "Platform for CTR/STR submission?", options: ["Email", "WhatsApp", "goAML", "Post"], correct: 2 },
+      { q: "Gov account deposits exempt from CTR?", options: ["Yes", "No"], correct: 0 },
+      { q: "What triggers STR?", options: ["Over 1M BDT", "Suspicion of ML/TF", "Rude customer", "Foreign tx"], correct: 1 }
+    ],
+    8: [
+      { q: "Branch self-assessment frequency?", options: ["Quarterly", "Half-yearly", "Yearly", "2 years"], correct: 1 },
+      { q: "Independent Testing % of branches annually?", options: ["5%", "10%", "50%", "100%"], correct: 1 },
+      { q: "Self-assessment Annexure?", options: ["A", "B", "C", "D"], correct: 2 },
+      { q: "Independent Testing Annexure?", options: ["A", "B", "C", "D"], correct: 3 },
+      { q: "What is a Wire Transfer?", options: ["Cash", "Electronic fund transfer", "Cheque", "ATM"], correct: 1 }
+    ],
+    9: [
+      { q: "Cross-border wire verification threshold?", options: ["500 USD", "1,000 USD", "5,000 USD", "10,000 USD"], correct: 1 },
+      { q: "Unique Transaction Reference Number used for?", options: ["Traceability", "Password", "Branch code", "Secret"], correct: 0 },
+      { q: "Wire transfer record preservation?", options: ["2 years", "5 years", "10 years", "Permanent"], correct: 1 },
+      { q: "Primary UN resolution for freezing terrorist assets?", options: ["1267", "1373", "1945", "2020"], correct: 0 },
+      { q: "Action on sanctioned entity match?", options: ["Wait", "Freeze and notify BFIU", "Close silently", "Nothing"], correct: 1 }
+    ],
+    10: [
+      { q: "Record preservation after account closure?", options: ["1 year", "3 years", "5 years", "10 years"], correct: 2 },
+      { q: "Which documents preserved for 5 years?", options: ["KYC", "Transactions", "Analysis", "All of above"], correct: 3 },
+      { q: "Can records be court evidence?", options: ["No", "Yes"], correct: 1 },
+      { q: "Sales agent onboarding risk score?", options: ["1", "2", "3", "5"], correct: 2 },
+      { q: "PEP customer risk score?", options: ["0", "1", "5", "15"], correct: 2 }
+    ]
+  };
+
+  // Game state
+  let posts = [];
+  let barriersCleared = 0;
+
+  for (let i = 1; i <= 100; i++) {
+    posts.push({
+      id: i,
+      unlocked: i === 1,
+      completed: false,
+      barrierPassed: false,
+      isBarrier: i % 10 === 0
+    });
+  }
+
+  let currentModalPost = null;
+  let currentBarrierQuestions = [];
+  let currentAnswers = [];
+
+  const gridContainer = document.getElementById("pathGrid");
+  const unlockedSpan = document.getElementById("unlockedCount");
+  const passedBarriersSpan = document.getElementById("passedBarriers");
+  const modal = document.getElementById("infoModal");
+  const modalTitle = document.getElementById("modalTitle");
+  const infoTextDiv = document.getElementById("infoText");
+  const quizContainer = document.getElementById("quizContainer");
+  const closeModalBtn = document.getElementById("closeModalBtn");
+
+  function updateStats() {
+    const unlockedCount = posts.filter(p => p.unlocked).length;
+    unlockedSpan.innerText = unlockedCount;
+    passedBarriersSpan.innerText = barriersCleared;
+  }
+
+  function unlockNextCheckpoint(currentId) {
+    const nextId = currentId + 1;
+    if (nextId <= 100 && !posts[nextId-1].unlocked) {
+      posts[nextId-1].unlocked = true;
+      renderRoadmap();
+      return true;
+    }
+    return false;
+  }
+
+  function unlockBlockAfterBarrier(barrierId) {
+    const start = barrierId + 1;
+    const end = Math.min(barrierId + 10, 100);
+    let anyUnlocked = false;
+    for (let i = start; i <= end; i++) {
+      if (!posts[i-1].unlocked) {
+        posts[i-1].unlocked = true;
+        anyUnlocked = true;
+      }
+    }
+    if (anyUnlocked) renderRoadmap();
+  }
+
+  function renderRoadmap() {
+    gridContainer.innerHTML = "";
+    for (let i = 0; i < posts.length; i++) {
+      const post = posts[i];
+      const idx = i+1;
+      const div = document.createElement("div");
+      div.className = "checkpost";
+      
+      if (!post.unlocked) {
+        div.classList.add("locked");
+      } else {
+        div.classList.add("unlocked");
+        if (post.completed) div.classList.add("completed");
+        if (post.barrierPassed) div.classList.add("barrier-passed");
+      }
+      
+      let badgeText = "INFO";
+      if (post.isBarrier) {
+        badgeText = post.barrierPassed ? "PASS" : "QUIZ";
+      } else {
+        badgeText = post.completed ? "DONE" : "INFO";
+      }
+      
+      div.innerHTML = `
+        <div class="badge-icon">${badgeText}</div>
+        <div class="check-num">${idx}</div>
+        <div class="info-preview">${post.isBarrier ? (post.barrierPassed ? "Open" : "Quiz") : (post.completed ? "Done" : "Tap")}</div>
+      `;
+      
+      if (post.unlocked) {
+        div.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openCheckpoint(idx);
+        });
+        div.addEventListener("touchstart", (e) => {
+          // ensures touch response
+          e.stopPropagation();
+        });
+      }
+      gridContainer.appendChild(div);
+    }
+    updateStats();
+  }
+
+  function openCheckpoint(postId) {
+    const post = posts[postId-1];
+    if (!post.unlocked) return;
+    
+    currentModalPost = post;
+    const barrierNum = Math.ceil(postId / 10);
+    
+    if (post.isBarrier && !post.barrierPassed) {
+      modalTitle.innerText = `Barrier ${barrierNum} - Quiz`;
+      infoTextDiv.innerHTML = `<strong>Checkpoint ${postId}</strong><br>${infoPoints[postId]}<br><br>Answer 4/5 correctly to unlock next 10 checkpoints.`;
+      currentBarrierQuestions = [...barrierQuestionSets[barrierNum]];
+      currentAnswers = new Array(5).fill(null);
+      renderBarrierQuiz();
+    } else if (post.isBarrier && post.barrierPassed) {
+      modalTitle.innerText = `Checkpoint ${postId}`;
+      infoTextDiv.innerHTML = `<strong>BFIU Reference:</strong><br>${infoPoints[postId]}`;
+      quizContainer.innerHTML = `<div style="background:#d4edda; padding:0.8rem; border-radius:1rem; text-align:center;">Barrier cleared! Next checkpoints unlocked.</div>`;
+    } else {
+      modalTitle.innerText = `Checkpoint ${postId}`;
+      infoTextDiv.innerHTML = `<strong>BFIU Reference:</strong><br>${infoPoints[postId]}`;
+      
+      if (!post.completed) {
+        post.completed = true;
+        unlockNextCheckpoint(postId);
+        renderRoadmap();
+      }
+      quizContainer.innerHTML = `<div class="status-msg">Checkpoint completed! Next checkpoint unlocked.</div>`;
+    }
+    modal.classList.add("active");
+  }
+
+  function renderBarrierQuiz() {
+    let html = `<div class="quiz-area"><div class="question-text">Need 4/5 correct to pass</div>`;
+    currentBarrierQuestions.forEach((qItem, idx) => {
+      const selected = currentAnswers[idx];
+      html += `<div style="margin-bottom: 14px;"><strong>${idx+1}. ${qItem.q}</strong><div>`;
+      qItem.options.forEach((opt, optIdx) => {
+        const checked = (selected === optIdx) ? 'checked' : '';
+        html += `<label class="quiz-option" style="display:flex; align-items:center; gap:6px;">
+                  <input type="radio" name="q${idx}" value="${optIdx}" ${checked}> <span style="flex:1">${opt}</span>
+                 </label>`;
+      });
+      html += `</div></div>`;
+    });
+    html += `<div id="quizFeedbackMsg" class="quiz-feedback"></div>
+             <button id="submitBarrierBtn">Submit & Pass Barrier</button></div>`;
+    quizContainer.innerHTML = html;
+    
+    for (let i = 0; i < currentBarrierQuestions.length; i++) {
+      const radios = document.querySelectorAll(`input[name="q${i}"]`);
+      radios.forEach(radio => {
+        radio.addEventListener("change", (e) => {
+          currentAnswers[i] = parseInt(e.target.value);
+        });
+        radio.addEventListener("touchstart", (e) => {
+          // ensures touch works
+        });
+      });
+    }
+    document.getElementById("submitBarrierBtn")?.addEventListener("click", evaluateBarrier);
+    document.getElementById("submitBarrierBtn")?.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      evaluateBarrier();
+    });
+  }
+
+  function evaluateBarrier() {
+    let correct = 0;
+    for (let i = 0; i < currentBarrierQuestions.length; i++) {
+      if (currentAnswers[i] !== null && currentAnswers[i] === currentBarrierQuestions[i].correct) correct++;
+    }
+    const percent = (correct / currentBarrierQuestions.length) * 100;
+    const feedbackDiv = document.getElementById("quizFeedbackMsg");
+    
+    if (percent >= 80) {
+      if (!currentModalPost.barrierPassed) {
+        currentModalPost.barrierPassed = true;
+        currentModalPost.completed = true;
+        barriersCleared++;
+        unlockBlockAfterBarrier(currentModalPost.id);
+        renderRoadmap();
+        feedbackDiv.innerHTML = `<span style="color:#156b2b;">Success! ${correct}/5 correct. Barrier removed! Next 10 checkpoints unlocked.</span>`;
+        setTimeout(() => {
+          modal.classList.remove("active");
+        }, 1500);
+      } else {
+        feedbackDiv.innerHTML = "Barrier already cleared.";
+      }
+    } else {
+      feedbackDiv.innerHTML = `<span style="color:#b91c1c;">Score: ${correct}/5 (${Math.round(percent)}%). Need 80% to pass. Try again.</span>`;
+    }
+  }
+
+  closeModalBtn.addEventListener("click", () => {
+    modal.classList.remove("active");
+  });
+  closeModalBtn.addEventListener("touchstart", (e) => {
+    e.preventDefault();
+    modal.classList.remove("active");
+  });
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) modal.classList.remove("active");
+  });
+
+  renderRoadmap();
+</script>
+</body>
+</html>
